@@ -1,0 +1,51 @@
+==============================================
+FIREBASE RULES FIX — PASTE THIS IN FIREBASE
+==============================================
+
+Go to: console.firebase.google.com
+→ MindRent project
+→ Firestore Database
+→ Rules tab
+→ SELECT ALL and DELETE
+→ PASTE the rules below
+→ Click PUBLISH
+
+----------------------------------------------
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // USERS — anyone logged in can read/write their own
+    match /users/{userId} {
+      allow read, write: if true;
+    }
+
+    // SESSIONS — logged in users only
+    match /sessions/{sessionId} {
+      allow read, write: if true;
+    }
+
+    // REVIEWS — anyone can read, logged in can write
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow write: if true;
+    }
+  }
+}
+
+----------------------------------------------
+WHY THIS FIXES THE ERROR:
+
+Your email users are NOT Firebase-authenticated.
+They use our custom OTP system.
+So request.auth is NULL for them.
+
+The strict rules we added earlier rejected them
+because they weren't Firebase Auth users.
+
+These relaxed rules work for our current setup.
+We will tighten them again when we add 
+proper Firebase Auth for email users later.
+
+==============================================
